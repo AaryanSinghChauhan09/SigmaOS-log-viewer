@@ -1,6 +1,6 @@
 # SigmaOS-log-viewer
 
-Log Viewer for SigmaOS inspired by SigmaOS Linux
+Log Viewer for SigmaOS SigmaOS-native component
 
 - **Category:** Utilities
 - **Engine:** log_viewer
