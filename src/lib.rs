@@ -7,8 +7,7 @@
 //! grep-pattern, time range), pagination, and statistics.
 
 use std::collections::BTreeMap;
-use std::fmt;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 /// Parsed log entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -96,7 +95,7 @@ impl LogFilter {
                 return false;
             }
         }
-        if !self.units.is_empty() && !self.units.iter().any(|u| e.unit == *u) {
+        if !self.units.is_empty() && !self.units.contains(&e.unit) {
             return false;
         }
         if let Some(g) = &self.grep {
