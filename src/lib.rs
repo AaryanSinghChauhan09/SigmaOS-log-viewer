@@ -40,23 +40,41 @@ pub enum LogLevel {
 impl LogLevel {
     pub fn from_syslog_pri(pri: u8) -> Self {
         match pri % 8 {
-            0 => Self::Emergency, 1 => Self::Alert, 2 => Self::Critical,
-            3 => Self::Error, 4 => Self::Warning, 5 => Self::Notice,
-            6 => Self::Info, 7 => Self::Debug, _ => Self::Unknown,
+            0 => Self::Emergency,
+            1 => Self::Alert,
+            2 => Self::Critical,
+            3 => Self::Error,
+            4 => Self::Warning,
+            5 => Self::Notice,
+            6 => Self::Info,
+            7 => Self::Debug,
+            _ => Self::Unknown,
         }
     }
     pub fn name(&self) -> &'static str {
         match self {
-            Self::Emergency=>"EMERG", Self::Alert=>"ALERT", Self::Critical=>"CRIT",
-            Self::Error=>"ERR", Self::Warning=>"WARN", Self::Notice=>"NOTICE",
-            Self::Info=>"INFO", Self::Debug=>"DEBUG", Self::Unknown=>"????",
+            Self::Emergency => "EMERG",
+            Self::Alert => "ALERT",
+            Self::Critical => "CRIT",
+            Self::Error => "ERR",
+            Self::Warning => "WARN",
+            Self::Notice => "NOTICE",
+            Self::Info => "INFO",
+            Self::Debug => "DEBUG",
+            Self::Unknown => "????",
         }
     }
     pub fn severity(&self) -> u8 {
         match self {
-            Self::Emergency=>0, Self::Alert=>1, Self::Critical=>2, Self::Error=>3,
-            Self::Warning=>4, Self::Notice=>5, Self::Info=>6, Self::Debug=>7,
-            Self::Unknown=>8,
+            Self::Emergency => 0,
+            Self::Alert => 1,
+            Self::Critical => 2,
+            Self::Error => 3,
+            Self::Warning => 4,
+            Self::Notice => 5,
+            Self::Info => 6,
+            Self::Debug => 7,
+            Self::Unknown => 8,
         }
     }
 }
@@ -74,19 +92,33 @@ pub struct LogFilter {
 impl LogFilter {
     pub fn matches(&self, e: &LogEntry) -> bool {
         if let Some(min) = self.min_level {
-            if e.level.severity() > min.severity() { return false; }
+            if e.level.severity() > min.severity() {
+                return false;
+            }
         }
         if !self.units.is_empty() && !self.units.iter().any(|u| e.unit == *u) {
             return false;
         }
         if let Some(g) = &self.grep {
-            if !e.message.to_lowercase().contains(&g.to_lowercase()) { return false; }
+            if !e.message.to_lowercase().contains(&g.to_lowercase()) {
+                return false;
+            }
         }
         if let Some(p) = &self.pattern {
-            if !glob_match(p, &e.message) && !glob_match(p, &e.unit) { return false; }
+            if !glob_match(p, &e.message) && !glob_match(p, &e.unit) {
+                return false;
+            }
         }
-        if let Some(s) = self.since { if e.ts < s { return false; } }
-        if let Some(u) = self.until { if e.ts > u { return false; } }
+        if let Some(s) = self.since {
+            if e.ts < s {
+                return false;
+            }
+        }
+        if let Some(u) = self.until {
+            if e.ts > u {
+                return false;
+            }
+        }
         true
     }
 }
@@ -98,13 +130,19 @@ pub fn glob_match(pattern: &str, text: &str) -> bool {
     glob_rec(&p, &t)
 }
 fn glob_rec(p: &[char], t: &[char]) -> bool {
-    if p.is_empty() { return t.is_empty(); }
+    if p.is_empty() {
+        return t.is_empty();
+    }
     match p[0] {
         '*' => {
             let mut i = 0;
-            while i < p.len() && p[i] == '*' { i += 1; }
+            while i < p.len() && p[i] == '*' {
+                i += 1;
+            }
             for skip in 0..=t.len() {
-                if glob_rec(&p[i..], &t[skip..]) { return true; }
+                if glob_rec(&p[i..], &t[skip..]) {
+                    return true;
+                }
             }
             false
         }
@@ -118,14 +156,25 @@ fn glob_rec(p: &[char], t: &[char]) -> bool {
 pub fn parse_syslog(line: &str) -> Option<LogEntry> {
     let raw = line.to_string();
     let trimmed = line.trim();
-    if trimmed.is_empty() { return None; }
-    if let Some(e) = parse_iso(trimmed, &raw) { return Some(e); }
-    if let Some(e) = parse_bsd(trimmed, &raw) { return Some(e); }
+    if trimmed.is_empty() {
+        return None;
+    }
+    if let Some(e) = parse_iso(trimmed, &raw) {
+        return Some(e);
+    }
+    if let Some(e) = parse_bsd(trimmed, &raw) {
+        return Some(e);
+    }
     if trimmed.contains("PRIORITY=") || trimmed.contains("SYSLOG_IDENTIFIER=") {
         return Some(parse_structured(trimmed, &raw));
     }
-    Some(LogEntry { ts: 0, level: LogLevel::Unknown, unit: String::new(),
-        message: trimmed.to_string(), raw })
+    Some(LogEntry {
+        ts: 0,
+        level: LogLevel::Unknown,
+        unit: String::new(),
+        message: trimmed.to_string(),
+        raw,
+    })
 }
 
 fn parse_iso(line: &str, raw: &str) -> Option<LogEntry> {
@@ -144,17 +193,27 @@ fn parse_iso(line: &str, raw: &str) -> Option<LogEntry> {
     // skip timestamp + timezone suffix
     let mut rest = &line[19..];
     // skip until first space after ts+tz
-    if let Some(sp) = rest.find(' ') { rest = &rest[sp+1..]; }
+    if let Some(sp) = rest.find(' ') {
+        rest = &rest[sp + 1..];
+    }
     let rest = rest.trim_start();
     let mut parts = rest.splitn(2, ' ');
     let _host = parts.next().unwrap_or("");
     let body = parts.next().unwrap_or("");
     let (level, unit, msg) = split_unit_msg(body);
-    Some(LogEntry { ts, level, unit, message: msg, raw: raw.to_string() })
+    Some(LogEntry {
+        ts,
+        level,
+        unit,
+        message: msg,
+        raw: raw.to_string(),
+    })
 }
 
 fn parse_bsd(line: &str, raw: &str) -> Option<LogEntry> {
-    let months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    let months = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
     let mon = line.get(0..3)?;
     let mi = months.iter().position(|m| *m == mon)? as u64 + 1;
     let rest = line.get(4..)?.trim_start();
@@ -174,7 +233,13 @@ fn parse_bsd(line: &str, raw: &str) -> Option<LogEntry> {
     let _host = parts.next().unwrap_or("");
     let body = parts.next().unwrap_or("");
     let (level, unit, msg) = split_unit_msg(body);
-    Some(LogEntry { ts, level, unit, message: msg, raw: raw.to_string() })
+    Some(LogEntry {
+        ts,
+        level,
+        unit,
+        message: msg,
+        raw: raw.to_string(),
+    })
 }
 
 fn parse_structured(line: &str, raw: &str) -> LogEntry {
@@ -186,45 +251,67 @@ fn parse_structured(line: &str, raw: &str) -> LogEntry {
         if let Some((k, v)) = kv.split_once('=') {
             match k {
                 "PRIORITY" => {
-                    if let Ok(p) = v.parse::<u8>() { level = LogLevel::from_syslog_pri(p); }
+                    if let Ok(p) = v.parse::<u8>() {
+                        level = LogLevel::from_syslog_pri(p);
+                    }
                 }
                 "SYSLOG_IDENTIFIER" | "_SYSTEMD_UNIT" | "UNIT" => {
                     unit = v.trim_matches('"').to_string();
                 }
-                "MESSAGE" => { msg = v.trim_matches('"').to_string(); }
+                "MESSAGE" => {
+                    msg = v.trim_matches('"').to_string();
+                }
                 "__REALTIME_TIMESTAMP" => {
-                    if let Ok(us) = v.parse::<u64>() { ts = us / 1_000_000; }
+                    if let Ok(us) = v.parse::<u64>() {
+                        ts = us / 1_000_000;
+                    }
                 }
                 _ => {}
             }
         }
     }
-    if msg.is_empty() { msg = line.to_string(); }
-    LogEntry { ts, level, unit, message: msg, raw: raw.to_string() }
+    if msg.is_empty() {
+        msg = line.to_string();
+    }
+    LogEntry {
+        ts,
+        level,
+        unit,
+        message: msg,
+        raw: raw.to_string(),
+    }
 }
 
 fn split_unit_msg(body: &str) -> (LogLevel, String, String) {
     let body = body.trim();
-    if body.is_empty() { return (LogLevel::Unknown, String::new(), String::new()); }
-    let level_words = ["EMERG","ALERT","CRIT","CRITICAL","ERR","ERROR","WARN","WARNING",
-        "NOTICE","INFO","DEBUG","TRACE"];
+    if body.is_empty() {
+        return (LogLevel::Unknown, String::new(), String::new());
+    }
+    let level_words = [
+        "EMERG", "ALERT", "CRIT", "CRITICAL", "ERR", "ERROR", "WARN", "WARNING", "NOTICE", "INFO",
+        "DEBUG", "TRACE",
+    ];
     let mut level = LogLevel::Unknown;
     let mut rest = body;
     let first = body.split_whitespace().next().unwrap_or("");
     let fl = first.trim_end_matches(':').to_uppercase();
     if level_words.contains(&fl.as_str()) {
         level = match fl.as_str() {
-            "EMERG"=>LogLevel::Emergency, "ALERT"=>LogLevel::Alert,
-            "CRIT"|"CRITICAL"=>LogLevel::Critical, "ERR"|"ERROR"=>LogLevel::Error,
-            "WARN"|"WARNING"=>LogLevel::Warning, "NOTICE"=>LogLevel::Notice,
-            "INFO"=>LogLevel::Info, "DEBUG"|"TRACE"=>LogLevel::Debug,
-            _=>LogLevel::Unknown,
+            "EMERG" => LogLevel::Emergency,
+            "ALERT" => LogLevel::Alert,
+            "CRIT" | "CRITICAL" => LogLevel::Critical,
+            "ERR" | "ERROR" => LogLevel::Error,
+            "WARN" | "WARNING" => LogLevel::Warning,
+            "NOTICE" => LogLevel::Notice,
+            "INFO" => LogLevel::Info,
+            "DEBUG" | "TRACE" => LogLevel::Debug,
+            _ => LogLevel::Unknown,
         };
         rest = body[first.len()..].trim_start();
     }
     if let Some(colon) = rest.find(':') {
         let head = rest[..colon].trim();
-        let msg = rest[colon+1..].trim().to_string();
+        let msg = rest[colon + 1..].trim().to_string();
         let unit = head.split('[').next().unwrap_or(head).trim().to_string();
         (level, unit, msg)
     } else {
@@ -250,7 +337,9 @@ pub struct LogViewer {
 }
 
 impl LogViewer {
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
 
     pub fn ingest_lines<I: IntoIterator<Item = String>>(&mut self, lines: I) {
         for l in lines {
@@ -269,8 +358,12 @@ impl LogViewer {
     }
 
     pub fn query(&self, filter: &LogFilter, offset: usize, limit: usize) -> Vec<&LogEntry> {
-        self.entries.iter().filter(|e| filter.matches(e))
-            .skip(offset).take(limit).collect()
+        self.entries
+            .iter()
+            .filter(|e| filter.matches(e))
+            .skip(offset)
+            .take(limit)
+            .collect()
     }
 
     pub fn count(&self, filter: &LogFilter) -> usize {
@@ -302,11 +395,19 @@ impl LogViewer {
         for e in &self.entries {
             if e.ts > 0 {
                 any = true;
-                if e.ts < min { min = e.ts; }
-                if e.ts > max { max = e.ts; }
+                if e.ts < min {
+                    min = e.ts;
+                }
+                if e.ts > max {
+                    max = e.ts;
+                }
             }
         }
-        if any { Some((min, max)) } else { None }
+        if any {
+            Some((min, max))
+        } else {
+            None
+        }
     }
 
     pub fn since(&self, since_ts: u64) -> Vec<&LogEntry> {
@@ -316,21 +417,28 @@ impl LogViewer {
     pub fn render(&self, entries: &[&LogEntry]) -> String {
         let mut out = String::new();
         for e in entries {
-            out.push_str(&format!("[{}] {:<7} {:<20} {}\n",
-                fmt_ts(e.ts), e.level.name(), e.unit, e.message));
+            out.push_str(&format!(
+                "[{}] {:<7} {:<20} {}\n",
+                fmt_ts(e.ts),
+                e.level.name(),
+                e.unit,
+                e.message
+            ));
         }
         out
     }
 }
 
 fn fmt_ts(ts: u64) -> String {
-    if ts == 0 { return "--:--:--".into(); }
+    if ts == 0 {
+        return "--:--:--".into();
+    }
     let days = ts / 86400;
     let rem = ts % 86400;
     let h = rem / 3600;
     let m = (rem % 3600) / 60;
     let s = rem % 60;
-    let dow = ["Thu","Fri","Sat","Sun","Mon","Tue","Wed"][(days % 7) as usize];
+    let dow = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"][(days % 7) as usize];
     let (_y, mo, d) = civil_from_days(days);
     format!("{} {:02} {:02} {:02}:{:02}:{:02}", dow, mo, d, h, m, s)
 }
@@ -339,11 +447,11 @@ fn civil_from_days(z: u64) -> (u64, u64, u64) {
     let z = z as i64 + 719468;
     let era = if z >= 0 { z } else { z - 146096 } / 146097;
     let doe = z - era * 146097;
-    let yoe = (doe - doe/1460 + doe/36524 - doe/146096) / 365;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
     let y = yoe + era * 400;
-    let doy = doe - (365*yoe + yoe/4 - yoe/100);
-    let mp = (5*doy + 2)/153;
-    let d = doy - (153*mp+2)/5 + 1;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     (if m <= 2 { y + 1 } else { y } as u64, m as u64, d as u64)
 }
@@ -412,7 +520,10 @@ mod tests {
             "2024-01-15T10:01:00+00:00 h INFO unit: info msg".to_string(),
             "2024-01-15T10:02:00+00:00 h DEBUG unit: dbg msg".to_string(),
         ]);
-        let f = LogFilter { min_level: Some(LogLevel::Warning), ..Default::default() };
+        let f = LogFilter {
+            min_level: Some(LogLevel::Warning),
+            ..Default::default()
+        };
         let got = v.query(&f, 0, 100);
         assert_eq!(got.len(), 1);
         assert_eq!(got[0].level, LogLevel::Error);
@@ -426,7 +537,11 @@ mod tests {
             "2024-01-15T10:01:00+00:00 h INFO cron: ran job".to_string(),
             "2024-01-15T10:02:00+00:00 h ERR sshd: failed auth".to_string(),
         ]);
-        let f = LogFilter { units: vec!["sshd".into()], grep: Some("fail".into()), ..Default::default() };
+        let f = LogFilter {
+            units: vec!["sshd".into()],
+            grep: Some("fail".into()),
+            ..Default::default()
+        };
         let got = v.query(&f, 0, 100);
         assert_eq!(got.len(), 1);
         assert!(got[0].message.contains("failed"));
@@ -436,7 +551,10 @@ mod tests {
     fn pagination() {
         let mut v = LogViewer::new();
         for i in 0..10 {
-            v.ingest_lines(vec![format!("2024-01-15T10:{:02}:00+00:00 h INFO u: msg {}", i, i)]);
+            v.ingest_lines(vec![format!(
+                "2024-01-15T10:{:02}:00+00:00 h INFO u: msg {}",
+                i, i
+            )]);
         }
         let f = LogFilter::default();
         assert_eq!(v.count(&f), 10);
