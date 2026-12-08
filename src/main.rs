@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-log-viewer — journal/log viewer CLI.
 //!
 //! Usage:
