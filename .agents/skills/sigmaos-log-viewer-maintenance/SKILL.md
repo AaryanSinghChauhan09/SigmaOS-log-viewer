@@ -1,6 +1,6 @@
 ---
 name: sigmaos-log-viewer-maintenance
-description: Maintain SigmaOS-log-viewer (system): Log viewer component for SigmaOS
+description: "Maintain SigmaOS-log-viewer (system): Log viewer component for SigmaOS"
 ---
 
 # SigmaOS-log-viewer Maintenance & Parity Skill
