@@ -7,7 +7,7 @@ description = "structured log viewer & query engine"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-log-viewer"]
 depends_on = ["SigmaOS-system"]
 
 [maturity]
