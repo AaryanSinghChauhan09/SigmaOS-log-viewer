@@ -7,11 +7,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-log-viewer
-- **Description:** Log viewer component for SigmaOS
+- **Description:** structured log viewer & query engine
 - **Implementation:** Rust — 3 source file(s), ~762 LOC + 1 shell script(s), ~77 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3
-- **Last commit:** docs(status): add generated What's-next block (maturity + milestone) (2026-12-21)
+- **Last commit:** docs: sync skills/ mirror + STATUS.md status fields from registry (2026-12-21)
 - **Working tree:** 1 uncommitted change(s)
 
 ## Connection status

@@ -3,7 +3,7 @@ name = "SigmaOS-log-viewer"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "Log viewer component for SigmaOS"
+description = "structured log viewer & query engine"
 upstream = []
 
 [contract]
