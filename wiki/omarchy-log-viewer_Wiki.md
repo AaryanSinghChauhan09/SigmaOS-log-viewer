@@ -1,6 +1,6 @@
 # SigmaOS-log-viewer Component Wiki
 
-Log viewer component for SigmaOS
+structured log viewer & query engine
 
 ## Component contract
 
