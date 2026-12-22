@@ -3,7 +3,7 @@ name = "SigmaOS-log-viewer"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS sigmaos-log-viewer component"
+description = "structured log viewer & query engine"
 
 [lib]
 name = "sigmaos_log_viewer"
