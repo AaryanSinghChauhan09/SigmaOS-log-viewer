@@ -1,6 +1,6 @@
 # SigmaOS-log-viewer
 
-- **Description:** Log viewer component for SigmaOS
+- **Description:** structured log viewer & query engine
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~752 non-empty LOC
 - **Tests:** `tests/` present

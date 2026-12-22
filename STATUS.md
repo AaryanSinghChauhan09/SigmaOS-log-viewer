@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** Log viewer component for SigmaOS
+- **Description:** structured log viewer & query engine
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-log-viewer` · Version `0.1.0` · Kind `media_player` · Category `Creative`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
