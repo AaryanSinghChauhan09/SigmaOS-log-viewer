@@ -4,7 +4,7 @@ structured log viewer & query engine
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-log-viewer`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
